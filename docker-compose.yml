@@ -1,0 +1,35 @@
+version: '3.9'
+
+services:
+  db: 
+    image: postgres:15
+    container_name: device_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: devicesdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+  frontend: 
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    container_name: device_frontend
+    depends_on:
+      - backend
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    container_name: device_backend
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: admin
+      DB_PASSWORD: admin
+      DB_NAME: devicesdb
+    depends_on:
+      - db
+    
